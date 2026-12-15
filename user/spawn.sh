@@ -33,7 +33,7 @@ condorSubFile="condor.sub"
 # log file
 logFile=.`basename $0`.log
 # script version
-scriptVer="1.3"
+scriptVer="1.4"
 
 currDir=$PWD
 # use "." as floating-point separator
@@ -573,6 +573,31 @@ if ${lMerge} ; then
                 echo "...don't know how to process ${myScor} detectors! skipping..."
                 continue
         esac
+        if [ -n "${FLUPRO}" ] ; then
+            echo " ...deploying FLUKA EU exes..."
+            if [ ! -f ${FLUPRO}/flutil/${exeMerge} ] ; then
+                echo "...no ${exeMerge} in ${FLUPRO}/flutil! skipping..."
+                continue
+            else
+                myExe=${FLUPRO}/flutil/${exeMerge}
+            fi
+        elif [ -n "${FLUKA}" ] ; then
+            echo " ...deploying FLUKA EU exes..."
+            if [ ! -f ${FLUKA}/flutil/${exeMerge} ] ; then
+                echo "...no ${exeMerge} in ${FLUPRO}/flutil! skipping..."
+                continue
+            else
+                myExe=${FLUPRO}/flutil/${exeMerge}
+            fi
+        else
+            echo " ...deploying FLUKA CERN exes..."
+            if [ -z "`which ${exeMerge}`" ] ; then
+                echo "...no ${exeMerge} found! skipping..."
+                continue
+            else
+                myExe=${exeMerge}
+            fi
+        fi
         echo "checking presence of ${myScor} cards in ${inputFile} file..."
         units=`grep "^${myScor}" ${inputFile} | grep -v -e DCYSCORE -e AUXSCORE | awk -v myCol=${myCol} '{un=-\$myCol; if (20<un && un<100) {print (un)}}' | sort -g | uniq`
         if [[ "${units}" == "" ]] ; then
@@ -580,7 +605,7 @@ if ${lMerge} ; then
             continue
         else
             units=( ${units} )
-            echo "...found ${#units[@]} ${myScor} cards: processing..."
+            echo "...found ${#units[@]} ${myScor} cards: processing with ${myExe}..."
             for myUnit in ${units[@]} ; do
                 echo " merging ${myScor} on unit ${myUnit} ..."
                 ls -1 ${whereGM}/*${myUnit} > ${myUnit}.txt
@@ -595,7 +620,7 @@ if ${lMerge} ; then
 		    fi
                     echo "" >> ${myUnit}.txt
                     echo "${inputFile%.inp}_${myUnit}.${extension}" >> ${myUnit}.txt
-                    ${FLUKA}/flutil/${exeMerge} < ${myUnit}.txt > ${myUnit}.log 2>&1
+                    ${myExe} < ${myUnit}.txt > ${myUnit}.log 2>&1
                 fi
                 rm ${myUnit}.*
 		if ${lMrgExist} ; then

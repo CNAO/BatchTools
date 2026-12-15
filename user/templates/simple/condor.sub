@@ -21,15 +21,15 @@ when_to_transfer_output = ON_EXIT
 # run job as owner, such that you can ssh to job
 run_as_owner = TRUE
 
-log = htcondor_$(ClusterId).log
+log = htcondor_$(ClusterId)_$(OffProcId).log
 output = htcondor_$(ClusterId)_$(OffProcId).out
 error = htcondor_$(ClusterId)_$(OffProcId).err
 
 request_cpus = 1
-request_disk = 200MB
-request_memory = 2GB
+request_disk = 100MB
+request_memory = 100MB
 
 JobBatchName = "test_simple"
 
 # submit 60 instances
-queue 160
+queue 500
