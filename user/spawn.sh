@@ -33,7 +33,7 @@ condorSubFile="condor.sub"
 # log file
 logFile=.`basename $0`.log
 # script version
-scriptVer="1.3"
+scriptVer="1.4"
 
 currDir=$PWD
 # use "." as floating-point separator
