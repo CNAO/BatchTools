@@ -6,15 +6,18 @@
 # $ sudo apt install sshpass
 
 ExeFolder="${PWD}"
-myMachines=(
-)
+# myMachines=(
+# )
+myMachines=( `condor_status -af Machine` )
+myDomain=
 makeCommand="
 cd ${ExeFolder}
 export FLUPRO=/usr/local/FLUKA/EU/2025.1.4
 export FLUKA=${FLUPRO}
 export FLUFOR=gfortran
+#
 make clean
-make source_CNAOaccDB
+make source_SOBP
 make exe
 ls -ltrh --color=auto
 "
@@ -25,7 +28,6 @@ echo "" # just to add a newline after the invisible input
 export SSHPASS
 
 # keep track of IP address, to see if the current machine should be skipped or not
-myAddress=`hostname -I`
 localCompile=false
 
 echo "preparing FLUKA exe(s)..."
@@ -33,16 +35,16 @@ for myMachine in ${myMachines[@]} ; do
     echo "...machine: ${myMachine};"
     echo "...user: ${USER};"
     echo "...path: ${ExeFolder};"
-    if [ "${myMachine}" == "${myAddress}" ] ; then
+    if [ "${myMachine}" == "${HOSTNAME}" ] ; then
         echo "...skipping this machine for local compilation (later)..."
         localCompile=true
     else
         echo "   ...preparing folder (including cleaning existing files away)..."
-        sshpass -e ssh -o StrictHostKeyChecking=no ${USER}@${myMachine} "rm -rf ${ExeFolder}; mkdir -p ${ExeFolder}"
+        sshpass -e ssh -o StrictHostKeyChecking=no ${USER}@${myMachine}.${myDomain} "rm -rf ${ExeFolder}; mkdir -p ${ExeFolder}"
         echo "   ...scp-ing source files..."
-        sshpass -e scp -r -o StrictHostKeyChecking=no ${ExeFolder}/* ${USER}@${myMachine}:${ExeFolder}
+        sshpass -e scp -r -o StrictHostKeyChecking=no ${ExeFolder}/* ${USER}@${myMachine}.${myDomain}:${ExeFolder}
         echo "   ...actually compiling..."
-        sshpass -e ssh -t -o StrictHostKeyChecking=no ${USER}@${myMachine} "${makeCommand}"
+        sshpass -e ssh -t -o StrictHostKeyChecking=no ${USER}@${myMachine}.${myDomain} "${makeCommand}"
     fi
 done
 
