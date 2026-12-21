@@ -9,6 +9,7 @@ ExeFolder="${PWD}"
 # myMachines=(
 # )
 myMachines=( `condor_status -af Machine` )
+myDomain=
 makeCommand="
 cd ${ExeFolder}
 export FLUPRO=/usr/local/FLUKA/EU/2025.1.4
@@ -39,11 +40,11 @@ for myMachine in ${myMachines[@]} ; do
         localCompile=true
     else
         echo "   ...preparing folder (including cleaning existing files away)..."
-        sshpass -e ssh -o StrictHostKeyChecking=no ${USER}@${myMachine}.cnao.group "rm -rf ${ExeFolder}; mkdir -p ${ExeFolder}"
+        sshpass -e ssh -o StrictHostKeyChecking=no ${USER}@${myMachine}.${myDomain} "rm -rf ${ExeFolder}; mkdir -p ${ExeFolder}"
         echo "   ...scp-ing source files..."
-        sshpass -e scp -r -o StrictHostKeyChecking=no ${ExeFolder}/* ${USER}@${myMachine}.cnao.group:${ExeFolder}
+        sshpass -e scp -r -o StrictHostKeyChecking=no ${ExeFolder}/* ${USER}@${myMachine}.${myDomain}:${ExeFolder}
         echo "   ...actually compiling..."
-        sshpass -e ssh -t -o StrictHostKeyChecking=no ${USER}@${myMachine}.cnao.group "${makeCommand}"
+        sshpass -e ssh -t -o StrictHostKeyChecking=no ${USER}@${myMachine}.${myDomain} "${makeCommand}"
     fi
 done
 
