@@ -25,7 +25,7 @@ lClean=false
 # - NONE: run to CPU directly
 # - HMBS: Home Made Batch System (by amereghe, available on github)
 # - HTC: HTCondor
-batchSys=HMBS
+batchSys=HTC
 # - home-made batch system
 spoolingPath=`dirname $0`/queueing
 # - HTCondor
@@ -434,15 +434,19 @@ if ${lSubmit} ; then
     echo ""
     echo " submitting jobs of study ${caseDir} ..."
     if [ "${batchSys}" == "HTC" ] ; then
-        echo " ...submission to HTCondor must proceed with condor_submit command run by the user!"
+        echo " ...submission to HTCondor via spooling!"
+        cd ${caseDir}
+        condor_submit -spool ${condorSubFile}
+        cd - > /dev/null 2>&1
     else
         for ((iSeed=${seedMin}; iSeed<=${seedMax}; iSeed++ )) ; do
-            echo " ...submitting seed ${iSeed}..."
             dirNum=`printf "${wherePST}" "${iSeed}"`
             if [ "${batchSys}" == "HMBS" ] ; then
+                echo " ...submitting seed ${iSeed} to Home-Made Batch System..."
                 currJobFile=`ls -1tr ${caseDir}/${dirNum}/job_${caseDir//\//_}_${dirNum}_*.sh | tail -1`
                 mv ${currJobFile} ${spoolingPath}
             elif [ "${batchSys}" == "NONE" ] ; then
+                echo " ...submitting seed ${iSeed} to OS..."
                 cd ${caseDir}/${dirNum}
                 ./${jobFile} > ${jobFile}.log 2>&1 &
                 cd - > /dev/null 2>&1
